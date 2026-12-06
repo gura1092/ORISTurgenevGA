@@ -1,0 +1,8 @@
+{
+  "Server": {
+    "Host": "127.0.0.1",
+    "Port": 4242
+  },
+  "ConnectionString": "Host=127.0.0.1;Port=5432;Database=yesdarklord;Username=postgres;Password=08523whitepeople",
+  "UseDatabase": true
+}

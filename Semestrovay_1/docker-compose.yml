@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: yesdarklord-postgres-v2
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yesdarklord
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-12345}"
+    ports:
+      - "5436:5432"
+    volumes:
+      - yesdarklord_postgres_data_v2:/var/lib/postgresql/data
+      - ./Semestrovay/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d yesdarklord"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  db-migrate:
+    image: postgres:17-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: "${POSTGRES_PASSWORD:-12345}"
+    volumes:
+      - ./Semestrovay/database/update_favorites_structure.sql:/migration.sql:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["psql -h postgres -U postgres -d yesdarklord -v ON_ERROR_STOP=1 -f /migration.sql"]
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yesdarklord-web
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    environment:
+      RUNNING_IN_DOCKER: "true"
+      SERVER_HOST: "+"
+      SERVER_PORT: "4242"
+      CONNECTION_STRING: "Host=postgres;Port=5432;Database=yesdarklord;Username=postgres;Password=${POSTGRES_PASSWORD:-12345}"
+      USE_DATABASE: "true"
+      SESSION_SECRET: "${SESSION_SECRET:-YesDarkLord.Session.Signing.Key.2026.ChangeBeforePublicHosting}"
+    ports:
+      - "4243:4242"
+    restart: unless-stopped
+
+volumes:
+  yesdarklord_postgres_data_v2:
+    name: yesdarklord_postgres_data_v2

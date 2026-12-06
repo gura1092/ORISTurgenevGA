@@ -1,0 +1,25 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET build artifacts
+**/bin/
+**/obj/
+TestResults/
+
+# IDE and local runtime files
+.idea/
+.vscode/
+*.log
+
+# Local secrets / environment overrides
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+!.env.example
