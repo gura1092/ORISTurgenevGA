@@ -1,0 +1,288 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="YesDarkLordGame.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Да, Тёмный Властелин!"
+    BackgroundColor="#16111B">
+
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#EDE6DA" />
+        </Style>
+
+        <Style x:Key="GameButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#8B1E1E" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#3A3340" />
+                                <Setter Property="TextColor" Value="#8A8190" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GoldButton" TargetType="Button" BasedOn="{StaticResource GameButton}">
+            <Setter Property="BackgroundColor" Value="#A8741A" />
+        </Style>
+
+        <Style x:Key="GreyButton" TargetType="Button" BasedOn="{StaticResource GameButton}">
+            <Setter Property="BackgroundColor" Value="#4A4352" />
+        </Style>
+
+        <Style x:Key="GreenButton" TargetType="Button" BasedOn="{StaticResource GameButton}">
+            <Setter Property="BackgroundColor" Value="#2E7D4F" />
+        </Style>
+
+        <Style x:Key="Section" TargetType="Label">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="#E0B25A" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="14" MaximumWidthRequest="1100">
+
+            <Label
+                Text="ДА, ТЁМНЫЙ ВЛАСТЕЛИН!"
+                FontSize="28"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center"
+                TextColor="#E0B25A" />
+
+            <VerticalStackLayout x:Name="ConnectionPanel" Spacing="10">
+                <Label Text="Подключение к серверу" Style="{StaticResource Section}" />
+                <Label Text="IP-адрес сервера" />
+                <Entry x:Name="HostEntry" Text="127.0.0.1" TextColor="White" Placeholder="Например, 192.168.1.10" />
+                <Label Text="Порт сервера" />
+                <Entry x:Name="PortEntry" Text="4242" TextColor="White" Keyboard="Numeric" />
+                <Label Text="Имя игрока" />
+                <Entry x:Name="PlayerNameEntry" TextColor="White" Placeholder="Введите своё имя" MaxLength="20" />
+                <Button x:Name="ConnectButton" Text="Подключиться" Style="{StaticResource GameButton}" Clicked="OnConnectClicked" />
+            </VerticalStackLayout>
+
+            <Label
+                x:Name="StatusLabel"
+                Text="Введите данные для подключения."
+                FontSize="14"
+                HorizontalTextAlignment="Center"
+                TextColor="#A59BAE" />
+
+            <VerticalStackLayout x:Name="LobbyPanel" IsVisible="False" Spacing="12">
+                <Label Text="ИГРОВАЯ КОМНАТА" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label x:Name="LobbyYourNameLabel" HorizontalTextAlignment="Center" TextColor="#7FB8E8" FontAttributes="Bold" />
+                <Label x:Name="LobbyStatusLabel" HorizontalTextAlignment="Center" />
+
+                <CollectionView x:Name="PlayersCollection" SelectionMode="None" HeightRequest="260">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="12" Margin="0,3" Stroke="#4A4352" StrokeShape="RoundRectangle 10" BackgroundColor="#241D2B">
+                                <HorizontalStackLayout Spacing="12">
+                                    <BoxView WidthRequest="14" HeightRequest="14" CornerRadius="7" Color="{Binding Accent}" VerticalOptions="Center" />
+                                    <Label Text="{Binding Name}" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Label Text="{Binding Badge}" FontSize="12" TextColor="#A59BAE" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label
+                    Text="Нужно от 3 до 6 игроков. Начинает игру создатель комнаты."
+                    FontSize="13" TextColor="#A59BAE" HorizontalTextAlignment="Center" />
+
+                <VerticalStackLayout x:Name="HostPanel" IsVisible="False" Spacing="8">
+                    <Label Text="Кто станет Тёмным Властелином?" />
+                    <Picker x:Name="StartOverlordPicker" ItemDisplayBinding="{Binding Title}" TextColor="White" TitleColor="#A59BAE" />
+                    <Button x:Name="StartGameButton" Text="Начать игру" Style="{StaticResource GameButton}" Clicked="OnStartGameClicked" />
+                </VerticalStackLayout>
+
+                <Button Text="Отключиться" Style="{StaticResource GreyButton}" Clicked="OnDisconnectClicked" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="GamePanel" IsVisible="False" Spacing="12">
+
+                <Label x:Name="YourPlayerLabel" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="#7FB8E8" />
+                <Label x:Name="GameStatusLabel" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="#E0B25A" />
+
+                <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="#8B1E1E" BackgroundColor="#2A1B22">
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="ActionHintLabel" FontSize="15" HorizontalTextAlignment="Center" />
+                        <Label x:Name="IdleLabel" FontSize="13" HorizontalTextAlignment="Center" TextColor="#A59BAE" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Игроки" Style="{StaticResource Section}" />
+                <CollectionView x:Name="GamePlayersCollection" SelectionMode="None" HeightRequest="190">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="10" WidthRequest="230" StrokeShape="RoundRectangle 10" Stroke="{Binding Accent}" StrokeThickness="2" BackgroundColor="{Binding Background}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                                        <Label Text="{Binding RoleText}" FontSize="13" TextColor="#C9BFD2" />
+                                        <Label Text="{Binding GlareText}" FontSize="13" />
+                                        <Label Text="{Binding CardsText}" FontSize="12" TextColor="#A59BAE" />
+                                        <Label Text="{Binding StatusText}" FontSize="13" FontAttributes="Bold" TextColor="#FF9A7A" />
+                                    </VerticalStackLayout>
+                                    <Image Grid.Column="1" Source="{Binding GlareImage}" IsVisible="{Binding HasGlareImage}" HeightRequest="120" Aspect="AspectFit" VerticalOptions="Start" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Border x:Name="FreezePanel" IsVisible="False" Padding="10" StrokeShape="RoundRectangle 10" Stroke="#A8741A" BackgroundColor="#2B2314">
+                    <HorizontalStackLayout Spacing="12">
+                        <Image x:Name="FreezeImage" HeightRequest="150" Aspect="AspectFit" />
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                            <Label x:Name="FreezeStatusLabel" FontAttributes="Bold" TextColor="#E0B25A" />
+                            <Label x:Name="ActiveFreezeLabel" FontSize="14" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border x:Name="PleaPanel" IsVisible="False" Padding="12" StrokeShape="RoundRectangle 10" Stroke="#8B1E1E" BackgroundColor="#2A1B22">
+                    <VerticalStackLayout Spacing="8">
+                        <Label x:Name="PleaTitleLabel" FontSize="18" FontAttributes="Bold" />
+                        <Label x:Name="PleaTextLabel" />
+                        <Button x:Name="PleadButton" Text="Умолять о пощаде (текст из поля ниже)" Style="{StaticResource GoldButton}" Clicked="OnPleadClicked" />
+                        <Button x:Name="AcceptPleaButton" Text="Принять мольбу (слуга тянет карту)" Style="{StaticResource GreenButton}" Clicked="OnAcceptPleaClicked" />
+                        <Button x:Name="RejectPleaButton" Text="Отклонить мольбу" Style="{StaticResource GameButton}" Clicked="OnRejectPleaClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border x:Name="FinishedPanel" IsVisible="False" Padding="14" StrokeShape="RoundRectangle 10" Stroke="#E0B25A" BackgroundColor="#2B2314">
+                    <VerticalStackLayout Spacing="8">
+                        <Label x:Name="WinnerLabel" FontSize="20" FontAttributes="Bold" TextColor="#E0B25A" HorizontalTextAlignment="Center" />
+                        <Label x:Name="NextGameLabel" HorizontalTextAlignment="Center" />
+                        <Picker x:Name="NextOverlordPicker" IsVisible="False" ItemDisplayBinding="{Binding Name}" Title="Кто станет Тёмным Властелином" TextColor="White" TitleColor="#A59BAE" />
+                        <Button x:Name="NextGameButton" IsVisible="False" Text="Начать следующую игру" Style="{StaticResource GameButton}" Clicked="OnNextGameClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout x:Name="HandPanel" Spacing="8">
+                    <Label Text="Мои карты намёков" Style="{StaticResource Section}" />
+                    <CollectionView x:Name="HintCardsCollection" SelectionMode="Single" SelectionChanged="OnHintCardSelected" HeightRequest="270">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="4" StrokeThickness="3" Stroke="#4A4352" StrokeShape="RoundRectangle 10" BackgroundColor="#241D2B">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal" />
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="Stroke" Value="#E0B25A" />
+                                                        <Setter Property="BackgroundColor" Value="#4A3A1A" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Image Source="{Binding ImagePath}" HeightRequest="230" Aspect="AspectFit" />
+                                        <Label Text="{Binding Name}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="Мои карты действий" Style="{StaticResource Section}" />
+                    <CollectionView x:Name="ActionCardsCollection" SelectionMode="Single" SelectionChanged="OnActionCardSelected" HeightRequest="270">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="4" StrokeThickness="3" Stroke="#4A4352" StrokeShape="RoundRectangle 10" BackgroundColor="#241D2B">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal" />
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="Stroke" Value="#E0B25A" />
+                                                        <Setter Property="BackgroundColor" Value="#4A3A1A" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Image Source="{Binding ImagePath}" HeightRequest="230" Aspect="AspectFit" />
+                                        <Label Text="{Binding Name}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label x:Name="SelectedHintLabel" Text="Карта намёка не выбрана" FontSize="13" TextColor="#A59BAE" />
+                    <Label x:Name="SelectedActionLabel" Text="Карта действия не выбрана" FontSize="13" TextColor="#A59BAE" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="ControlsPanel" Spacing="8">
+                    <Label x:Name="TargetLabel" Text="Выберите игрока" FontAttributes="Bold" />
+                    <Picker x:Name="TargetPlayerPicker" Title="Игрок" ItemDisplayBinding="{Binding Name}" TextColor="White" TitleColor="#A59BAE" />
+
+                    <Label x:Name="EditorTitleLabel" Text="Ваш рассказ или комментарий" FontAttributes="Bold" />
+                    <Editor x:Name="StoryEditor" Placeholder="Что вы говорите?" PlaceholderColor="#8A8190" TextColor="White" AutoSize="TextChanges" MinimumHeightRequest="90" />
+
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                        <Button x:Name="PlayHintButton" Text="Сыграть намёк" Style="{StaticResource GameButton}" Margin="0,4,8,4" Clicked="OnPlayHintClicked" />
+                        <Button x:Name="PlayRedirectButton" Text="Перевод стрелок" Style="{StaticResource GoldButton}" Margin="0,4,8,4" Clicked="OnPlayRedirectClicked" />
+                        <Button x:Name="PlayFreezeButton" Text="Замри!" Style="{StaticResource GoldButton}" Margin="0,4,8,4" Clicked="OnPlayFreezeClicked" />
+                        <Button x:Name="RespondToFreezeButton" Text="Ответить на «Замри!»" Style="{StaticResource GreenButton}" Margin="0,4,8,4" Clicked="OnRespondToFreezeClicked" />
+                        <Button x:Name="AcceptGlareButton" Text="Принять испепеляющий взор" Style="{StaticResource GreyButton}" Margin="0,4,8,4" Clicked="OnAcceptGlareClicked" />
+                        <Button x:Name="AskServantButton" Text="Допросить слугу" Style="{StaticResource GameButton}" Margin="0,4,8,4" Clicked="OnAskServantClicked" />
+                        <Button x:Name="GiveGlareButton" Text="Испепеляющий взор" Style="{StaticResource GameButton}" Margin="0,4,8,4" Clicked="OnGiveGlareClicked" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <Label Text="Ход допроса" Style="{StaticResource Section}" />
+                <CollectionView x:Name="HistoryCollection" SelectionMode="None" HeightRequest="280">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="8" Margin="0,3" StrokeShape="RoundRectangle 8" Stroke="#4A4352" BackgroundColor="#241D2B">
+                                <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="10">
+                                    <BoxView Color="{Binding Accent}" CornerRadius="3" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label Text="{Binding PlayerName}" FontAttributes="Bold" FontSize="14" />
+                                        <Label Text="{Binding Description}" FontSize="14" />
+                                    </VerticalStackLayout>
+                                    <Image Grid.Column="2" Source="{Binding ImagePath}" IsVisible="{Binding HasImage}" HeightRequest="80" Aspect="AspectFit" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Button x:Name="RulesButton" Text="Памятка по правилам" Style="{StaticResource GreyButton}" Clicked="OnToggleRulesClicked" />
+                <Border x:Name="RulesPanel" IsVisible="False" Padding="12" StrokeShape="RoundRectangle 10" Stroke="#4A4352" BackgroundColor="#241D2B">
+                    <Label FontSize="13" Text="• Властелин допрашивает слугу. Слуга оправдывается, играя 1–3 карты намёков (3-я — только вместе с «Переводом стрелок»), и заканчивает ход «Переводом стрелок» на другого слугу.&#10;• Тот, на кого перевели стрелки, берёт 1 карту действия и начинает ход. Слуга после своего перевода добирает намёки до 3.&#10;• Вне своего хода можно вмешаться картой «Замри!» вместе с намёком: рассказчик обязан учесть новый намёк.&#10;• Властелин в любой момент может бросить испепеляющий взор (молчание, скука, дерзость, нелепый намёк). Слуга без «Перевода стрелок» может принять взор сам. После взора рука сбрасывается и берётся заново, а Властелин допрашивает другого слугу.&#10;• Третий взор — мольба о пощаде. Если Властелин верит мольбе, слуга тянет карту действия: без черепов — спасён (остаётся 2 взора), с черепом — игра окончена. Проигравший становится Властелином в следующей игре." />
+                </Border>
+
+                <Button Text="Отключиться" Style="{StaticResource GreyButton}" Clicked="OnDisconnectClicked" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

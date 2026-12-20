@@ -1,0 +1,11 @@
+<Shell
+    x:Class="YesDarkLordGame.AppShell"
+    xmlns:local="clr-namespace:YesDarkLordGame"
+    Title="YesDarkLordGame">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>

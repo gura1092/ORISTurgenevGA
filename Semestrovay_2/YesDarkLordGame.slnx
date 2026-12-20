@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="YesDarkLordGame.Server/YesDarkLordGame.Server.csproj" />
+  <Project Path="YesDarkLordGame.Shared/YesDarkLordGame.Shared.csproj" />
+  <Project Path="YesDarkLordGame.Tests/YesDarkLordGame.Tests.csproj" />
+  <Project Path="YesDarkLordGame/YesDarkLordGame.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>
